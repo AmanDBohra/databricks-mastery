@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A pictorial, layman-friendly Databricks cheat sheet — the factory/medallion flow, Spark engine, decision tables, and 30-second memory cards.">
+<style>
+  html,body{margin:0}
+  img{max-width:100%}
+  [hidden]{display:none!important}
+</style>
+<title>Databricks Field Map</title>
+<style>
+  /* Layout: single scroll column of "poster panels"; factory analogy up top, reference grids below */
+  :root{
+    --bg:#f3f1ec; --panel:#ffffff; --ink:#1d2024; --muted:#5c6470; --line:#e2ddd3;
+    --bronze:#b07a3c; --silver:#8a94a6; --gold:#c9a227; --accent:#1f6f6b; --accent-soft:#e4efed;
+    --warn:#b4452c; --good:#2f7d4f;
+    --sans:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#15171a; --panel:#1e2125; --ink:#eceef1; --muted:#9aa2ad; --line:#2d3137;
+    --bronze:#cf975a; --silver:#aab3c2; --gold:#e3bf4a; --accent:#4fd0c8; --accent-soft:#17302f;
+    --warn:#e3795f; --good:#5cc585; color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#15171a; --panel:#1e2125; --ink:#eceef1; --muted:#9aa2ad; --line:#2d3137;
+    --bronze:#cf975a; --silver:#aab3c2; --gold:#e3bf4a; --accent:#4fd0c8; --accent-soft:#17302f;
+    --warn:#e3795f; --good:#5cc585; color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.5;margin:0}
+  .wrap{max-width:1080px;margin:0 auto;padding-block:40px;padding-left:16px;padding-right:16px}
+  h1,h2,h3{font-family:var(--sans);text-wrap:balance;margin:0}
+  h1{font-size:clamp(28px,6vw,46px);font-weight:700;letter-spacing:-.02em;line-height:1.05}
+  .sub{color:var(--muted);font-size:15px;margin-top:10px;max-width:60ch}
+  .eyebrow{font-family:var(--sans);text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:600;color:var(--accent)}
+  section{margin-top:40px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .panel h2{font-size:21px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .panel h2 small{font-family:var(--body);font-weight:400;font-size:13px;color:var(--muted)}
+  .grid{display:grid;gap:14px}
+  @media(min-width:640px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}}
+  .mono{font-family:var(--mono)}
+  /* factory flow */
+  .flow{display:flex;flex-direction:column;gap:0}
+  .stage{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center}
+  @media(max-width:520px){.stage{grid-template-columns:84px 1fr}}
+  .chip{font-family:var(--sans);font-weight:700;color:#fff;border-radius:10px;padding:14px 10px;text-align:center;font-size:14px;line-height:1.1}
+  .chip small{display:block;font-weight:500;font-size:10.5px;opacity:.85;margin-top:3px;font-family:var(--body)}
+  .c-src{background:#55606e}.c-bronze{background:var(--bronze)}.c-silver{background:var(--silver)}.c-gold{background:var(--gold);color:#3a2f06}
+  .c-bi{background:var(--accent)}
+  .stage p{margin:0;font-size:14px}.stage p b{font-family:var(--sans)}
+  .arrow{height:18px;margin:4px 0 4px 52px;color:var(--line);font-size:14px}
+  @media(max-width:520px){.arrow{margin-left:38px}}
+  /* spark */
+  .spark{display:grid;grid-template-columns:1fr;gap:8px;text-align:center}
+  .driver{background:var(--accent);color:#fff;border-radius:10px;padding:10px;font-family:var(--sans);font-weight:700}
+  .execs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .exec{background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:10px 6px;font-size:12.5px}
+  .exec b{font-family:var(--sans);display:block;color:var(--accent)}
+  .connector{color:var(--muted);font-size:12px}
+  /* lazy chain */
+  .chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-family:var(--mono);font-size:12.5px}
+  .step{border:1px dashed var(--line);border-radius:7px;padding:5px 9px;background:transparent;color:var(--muted)}
+  .step.act{border-style:solid;border-color:var(--warn);color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);font-weight:600}
+  .go{color:var(--line)}
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-family:var(--sans);font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  td .mono{font-size:12.5px;color:var(--accent)}
+  .ovf{overflow-x:auto}
+  /* 30-sec cards */
+  .card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:16px}
+  .card h3{font-size:15px;margin-bottom:8px}
+  .card ul{margin:0;padding-left:16px;font-size:13px}
+  .card li{margin:3px 0}
+  .card .one{margin-top:10px;font-size:12px;color:var(--muted);font-style:italic;border-top:1px dashed var(--line);padding-top:8px}
+  .k{font-family:var(--mono);font-size:12px;background:var(--accent-soft);color:var(--accent);padding:1px 6px;border-radius:5px}
+  /* scd */
+  .scd{display:grid;gap:10px}
+  .scd .row{font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  .old{color:var(--muted);text-decoration:line-through}
+  .cur{color:var(--good);font-weight:600}
+  /* pairs */
+  .pair{font-size:13px}.pair b{font-family:var(--sans)}
+  .pair .vs{color:var(--accent);font-weight:700}
+  /* flowchart */
+  .fc{font-family:var(--mono);font-size:12.5px;white-space:pre;line-height:1.55;color:var(--ink)}
+  .oneliners{display:grid;gap:8px;font-size:13.5px}
+  .oneliners div{display:flex;gap:10px;align-items:baseline}
+  .oneliners span{font-family:var(--sans);font-weight:700;color:var(--accent);min-width:130px}
+  footer{margin-top:44px;color:var(--muted);font-size:12px;text-align:center;border-top:1px solid var(--line);padding-top:18px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:14px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">The visual cheat sheet · pair it with the 6-hour guide</div>
+    <h1>Databricks Field Map</h1>
+    <p class="sub">One picture-first reference for a brand-new data engineer. Think of the platform as a <b>factory</b>: raw deliveries come in one door, finished products leave the other, and every Databricks term is just a part of that factory.</p>
+  </header>
+
+  <!-- FACTORY / MEDALLION FLOW -->
+  <section>
+    <div class="panel">
+      <h2>🏭 The whole platform as a factory <small>raw deliveries → shelf</small></h2>
+      <div class="flow" style="margin-top:16px">
+        <div class="stage"><div class="chip c-src">SOURCES<small>files · API · DB/CDC · events</small></div>
+          <p><b>The delivery trucks.</b> Data arrives as CSV/JSON files, API pulls, or database change feeds (CDC).</p></div>
+        <div class="arrow">│ ▼ land it</div>
+        <div class="stage"><div class="chip c-bronze">BRONZE<small>raw warehouse</small></div>
+          <p><b>Store exactly as received — touch nothing.</b> Add only metadata (when/where it came from). This is your replay + audit safety net.</p></div>
+        <div class="arrow">│ ▼ inspect &amp; clean</div>
+        <div class="stage"><div class="chip c-silver">SILVER<small>clean warehouse</small></div>
+          <p><b>Make it trustworthy.</b> Fix types, trim, de-duplicate on business keys, validate (bad rows → quarantine), join reference data. One row = one real fact.</p></div>
+        <div class="arrow">│ ▼ assemble</div>
+        <div class="stage"><div class="chip c-gold">GOLD<small>finished shelf</small></div>
+          <p><b>Business-ready.</b> Pre-aggregated, purpose-built datasets: daily sales, customer-360, star schemas.</p></div>
+        <div class="arrow">│ ▼ serve</div>
+        <div class="stage"><div class="chip c-bi">BI / ML<small>the customers</small></div>
+          <p><b>Consumers.</b> Dashboards, SQL, analytics, machine learning read from Gold.</p></div>
+      </div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--bronze)"></span>Bronze = RAW</span>
+        <span><span class="dot" style="background:var(--silver)"></span>Silver = CLEAN</span>
+        <span><span class="dot" style="background:var(--gold)"></span>Gold = BUSINESS</span>
+        <span>Analogy: dirty water → filter → clean water → bottled</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHO RUNS THE FACTORY + SPARK -->
+  <section class="grid g2">
+    <div class="panel">
+      <h2>⚙️ Spark, in one picture <small>1,000 boxes, many workers</small></h2>
+      <p style="font-size:13.5px;color:var(--muted);margin:10px 0 14px">One person sorting 1,000 boxes takes forever. Give 100 boxes to each of 10 workers; a manager assigns the work and collects results. That's Spark.</p>
+      <div class="spark">
+        <div class="driver">DRIVER — the manager<br><span style="font-weight:500;font-size:11px;opacity:.9">plans the work · hands out tasks · collects results</span></div>
+        <div class="connector">▲ ▲ ▲ assigns tasks / gathers results</div>
+        <div class="execs">
+          <div class="exec"><b>EXECUTOR</b>worker + its data slice</div>
+          <div class="exec"><b>EXECUTOR</b>worker + its data slice</div>
+          <div class="exec"><b>EXECUTOR</b>worker + its data slice</div>
+        </div>
+      </div>
+      <ul style="font-size:13px;margin-top:14px;padding-left:16px">
+        <li><b>Partition</b> = one pile of data a worker handles. More partitions = more parallel work.</li>
+        <li><b>Task</b> = one worker processing one partition. <b>Stage</b> = tasks that run without moving data. <b>Job</b> = everything one action triggers.</li>
+        <li><span class="k">Driver Decides · Executors Execute</span></li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>😴 Lazy evaluation <small>nothing runs until you ask</small></h2>
+      <p style="font-size:13.5px;color:var(--muted);margin:10px 0 14px">Spark writes down your recipe but doesn't cook until an <b>action</b> asks for a result. Then it optimizes the whole recipe at once.</p>
+      <div class="chain">
+        <span class="step">read()</span><span class="go">→</span>
+        <span class="step">filter()</span><span class="go">→</span>
+        <span class="step">groupBy()</span><span class="go">→</span>
+        <span class="step act">count() ⚡ runs ALL of it</span>
+      </div>
+      <p style="font-size:13px;margin-top:14px"><b>Transformations</b> (read, filter, withColumn, join, groupBy) = lazy recipe steps, return instantly.<br>
+      <b>Actions</b> (count, show, collect, write) = press "cook", execute the whole chain.</p>
+      <p style="font-size:12px;color:var(--warn);margin-top:10px">⚠ <b>collect()</b> pulls ALL rows to the driver → can crash it. Use only on tiny results.</p>
+      <p style="font-size:12px;color:var(--muted);margin-top:8px">Why it matters: every "why is my job slow?" is read as <i>which stage, how big the shuffle, is one task doing all the work (skew)?</i></p>
+    </div>
+  </section>
+
+  <!-- DELTA + MEDALLION TABLE -->
+  <section class="grid g2">
+    <div class="panel">
+      <h2>🪵 Delta Lake <small>Parquet + a logbook</small></h2>
+      <p style="font-size:13.5px;color:var(--muted);margin:10px 0 14px">Plain Parquet = pages in a folder (static). <b>Delta = those pages + a transaction log</b> that records every change — so you get an undo button, history, and safe concurrent writes.</p>
+      <table><tbody>
+        <tr><td><b>ACID</b></td><td>writes fully commit or not at all</td></tr>
+        <tr><td><b>Time travel</b></td><td><span class="mono">VERSION AS OF 5</span> — audit / rollback</td></tr>
+        <tr><td><b>Schema control</b></td><td>rejects bad writes; evolves on purpose</td></tr>
+        <tr><td><b>MERGE/UPDATE/DELETE</b></td><td>things Parquet simply can't do</td></tr>
+        <tr><td><b>OPTIMIZE / VACUUM</b></td><td>compact small files / clean old files</td></tr>
+      </tbody></table>
+      <p style="font-size:12px;color:var(--muted);margin-top:12px">One-liner: <b>Delta is the reliable table foundation — use it for every table.</b></p>
+    </div>
+    <div class="panel">
+      <h2>🥉🥈🥇 What goes in each layer</h2>
+      <div class="ovf"><table>
+        <thead><tr><th>Layer</th><th>Means</th><th>You do</th><th>Don't</th></tr></thead>
+        <tbody>
+          <tr><td style="color:var(--bronze);font-weight:700">Bronze</td><td>raw copy</td><td>ingest + add metadata</td><td>no cleaning/logic</td></tr>
+          <tr><td style="color:var(--silver);font-weight:700">Silver</td><td>clean truth</td><td>type · dedupe · validate · join</td><td>no raw dumping</td></tr>
+          <tr><td style="color:var(--gold);font-weight:700;">Gold</td><td>business-ready</td><td>aggregate · model</td><td>no raw cleanup</td></tr>
+        </tbody>
+      </table></div>
+      <p style="font-size:12px;color:var(--muted);margin-top:12px">Why Bronze exists: if Silver logic has a bug, <b>reprocess from Bronze</b> instead of re-pulling from source.</p>
+    </div>
+  </section>
+
+  <!-- SCD + MERGE -->
+  <section class="grid g2">
+    <div class="panel">
+      <h2>🏠 SCD1 vs SCD2 <small>John moves Mumbai → Pune</small></h2>
+      <div class="scd">
+        <div><span class="eyebrow">SCD1 — "Replace" (forgets)</span>
+          <div class="row"><span class="old">John · Mumbai</span> &nbsp;→&nbsp; <span class="cur">John · Pune</span> &nbsp;<span style="color:var(--muted)">(old value gone)</span></div>
+        </div>
+        <div><span class="eyebrow">SCD2 — "Remember" (keeps history)</span>
+          <div class="row">John · Mumbai · 2025-01 → 2026-06 · <span class="old">is_current=false</span></div>
+          <div class="row">John · Pune &nbsp;· 2026-07 → 9999-12 · <span class="cur">is_current=true</span></div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:12px">Use SCD1 for typo fixes (history worthless). Use SCD2 when analysts must see "as of" the old value. <span class="k">SCD1 forgets · SCD2 remembers</span></p>
+    </div>
+    <div class="panel">
+      <h2>🔀 MERGE (upsert) <small>update-or-insert by key</small></h2>
+      <div class="fc">   source row (by business key)
+          │
+     does the key exist?
+          │
+   ┌──────┴───────┐
+  YES            NO
+   │              │
+ UPDATE         INSERT</div>
+      <p style="font-size:12.5px;margin-top:12px;color:var(--warn)">⚠ #1 gotcha: MERGE <b>fails</b> if the source has 2+ rows per key.</p>
+      <p style="font-size:12.5px;margin-top:6px"><b>Always</b> dedupe source to one row per key (latest wins) <b>first</b>. Keying on the business key is what makes re-runs safe (idempotent).</p>
+    </div>
+  </section>
+
+  <!-- WHEN TO USE WHAT -->
+  <section>
+    <div class="panel">
+      <h2>🧭 When to use what <small>the decision table you'll reach for daily</small></h2>
+      <div class="ovf" style="margin-top:12px"><table>
+        <thead><tr><th>Situation</th><th>Use this</th></tr></thead>
+        <tbody>
+          <tr><td>New files arriving continuously</td><td><span class="mono">Auto Loader</span></td></tr>
+          <tr><td>Source sends INSERT/UPDATE/DELETE</td><td><span class="mono">CDC + MERGE</span></td></tr>
+          <tr><td>Need to keep history</td><td><span class="mono">SCD Type 2</span></td></tr>
+          <tr><td>Don't need history (fix a typo)</td><td><span class="mono">SCD Type 1</span></td></tr>
+          <tr><td>Update-or-insert by key</td><td><span class="mono">MERGE (dedupe first)</span></td></tr>
+          <tr><td>Only process new rows</td><td><span class="mono">Incremental: checkpoint / water-mark</span></td></tr>
+          <tr><td>Thousands of tiny files, slow reads</td><td><span class="mono">OPTIMIZE (+ ZORDER)</span></td></tr>
+          <tr><td>Big table ⋈ small lookup</td><td><span class="mono">broadcast(small)</span></td></tr>
+          <tr><td>One task runs 10× longer</td><td><span class="mono">skew → AQE / salting</span></td></tr>
+          <tr><td>Password / API key</td><td><span class="mono">dbutils.secrets.get</span></td></tr>
+          <tr><td>Scheduled production run</td><td><span class="mono">Job on job/serverless compute</span></td></tr>
+          <tr><td>Config differs per environment</td><td><span class="mono">Parameters (env → catalog/path)</span></td></tr>
+          <tr><td>Deploy code across environments</td><td><span class="mono">Asset Bundles + Git</span></td></tr>
+          <tr><td>Diagnose a slow job</td><td><span class="mono">Spark UI → slowest stage</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- CONFUSING PAIRS -->
+  <section>
+    <div class="panel">
+      <h2>🤔 Concepts people mix up</h2>
+      <div class="grid g2" style="margin-top:14px">
+        <p class="pair"><b>repartition</b> <span class="vs">vs</span> <b>coalesce</b><br><span style="color:var(--muted)">repartition shuffles (up or down, even). coalesce no shuffle (down only). Use coalesce to cut output files cheaply.</span></p>
+        <p class="pair"><b>Parquet</b> <span class="vs">vs</span> <b>Delta</b><br><span style="color:var(--muted)">Parquet = static files. Delta = Parquet + log (ACID, updates, history). Always Delta.</span></p>
+        <p class="pair"><b>Managed</b> <span class="vs">vs</span> <b>External</b> table<br><span style="color:var(--muted)">Managed: UC owns data+files (drop=delete). External: UC owns metadata, files are yours.</span></p>
+        <p class="pair"><b>Batch</b> <span class="vs">vs</span> <b>Streaming</b><br><span style="color:var(--muted)">Batch = bounded chunk now. Streaming = continuous micro-batches with a checkpoint.</span></p>
+        <p class="pair"><b>Transformation</b> <span class="vs">vs</span> <b>Action</b><br><span style="color:var(--muted)">Transformation = lazy recipe step. Action = runs it (count/write/collect/show).</span></p>
+        <p class="pair"><b>Narrow</b> <span class="vs">vs</span> <b>Wide</b><br><span style="color:var(--muted)">Narrow (map/filter) = no movement. Wide (groupBy/join) = shuffle. "Wide = Wire".</span></p>
+        <p class="pair"><b>Catalog</b> <span class="vs">vs</span> <b>Schema</b><br><span style="color:var(--muted)">Catalog = top container (often per env). Schema = folder of tables inside it.</span></p>
+        <p class="pair"><b>Job</b> <span class="vs">vs</span> <b>Task</b><br><span style="color:var(--muted)">Job = the whole scheduled unit. Task = one step inside it.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 30-SEC CARDS -->
+  <section class="grid g3">
+    <div class="card"><h3>📥 Auto Loader</h3><ul>
+      <li><span class="k">readStream</span> format <span class="k">cloudFiles</span></li><li>+ schemaLocation (evolves)</li><li>+ checkpoint (exactly-once)</li></ul>
+      <div class="one">The dock clerk who only opens NEW boxes.</div></div>
+    <div class="card"><h3>🌊 Streaming</h3><ul><li>readStream / writeStream</li><li>checkpoint = the bookmark</li><li>trigger + watermark + output mode</li><li><span class="k">availableNow</span> = drain &amp; stop</li></ul>
+      <div class="one">Same code as batch, runs continuously.</div></div>
+    <div class="card"><h3>🔐 Unity Catalog</h3><ul><li>Metastore → Catalog → Schema → Table/Volume</li><li>Grant to GROUPS</li><li>need USE CATALOG + USE SCHEMA first</li></ul>
+      <div class="one">The library index + security guard.</div></div>
+    <div class="card"><h3>🧪 Data Quality</h3><ul><li>GOOD → Silver</li><li>BAD → Quarantine (never silent-drop)</li><li>breach threshold → FAIL the run</li></ul>
+      <div class="one">Inspect the food before serving.</div></div>
+    <div class="card"><h3>🗝️ Secrets</h3><ul><li class="mono" style="color:var(--warn)">pwd = "abc123" ✗</li><li class="mono" style="color:var(--good)">dbutils.secrets.get(...) ✓</li><li>auto-redacted in logs</li></ul>
+      <div class="one">Passwords live in the safe, not the code.</div></div>
+    <div class="card"><h3>🏭 Workflows</h3><ul><li>Job = DAG of Tasks</li><li>dependencies · retries · timeout · alerts</li><li>run on job/serverless compute</li></ul>
+      <div class="one">The scheduled assembly line.</div></div>
+  </section>
+
+  <!-- PERFORMANCE + TROUBLESHOOT -->
+  <section class="grid g2">
+    <div class="panel">
+      <h2>🚀 Slow job? Read the Spark UI first</h2>
+      <div class="ovf"><table><thead><tr><th>Symptom</th><th>Fix</th></tr></thead><tbody>
+        <tr><td>Huge shuffle read/write</td><td>filter early · avoid needless wide ops</td></tr>
+        <tr><td>One task runs 10× longer (<b>skew</b>)</td><td>AQE skew-join · salt the hot key</td></tr>
+        <tr><td>Big ⋈ small, small shuffled</td><td><span class="mono">broadcast(small)</span></td></tr>
+        <tr><td>Thousands of tiny files</td><td><span class="mono">OPTIMIZE</span> · write fewer files</td></tr>
+        <tr><td>Full scan for a filtered query</td><td>predicate pushdown + column pruning</td></tr>
+        <tr><td>Few long / too-many tiny tasks</td><td>repartition / coalesce</td></tr>
+      </tbody></table></div>
+      <p style="font-size:12px;color:var(--muted);margin-top:10px">Free wins already on: <b>AQE</b> (runtime re-optimize) &amp; <b>Photon</b> (fast engine). ⚠ Never partition by a high-cardinality column.</p>
+    </div>
+    <div class="panel">
+      <h2>🆘 When you don't know what to do</h2>
+      <div class="fc">   SOMETHING IS WRONG
+          │
+   ┌──────┴──────┐
+ FAILED        SLOW / COSTLY
+   │              │
+ Jobs UI →     Spark UI →
+ failed task   slowest stage
+ → read error  → shuffle? skew?
+   first         small files?
+   │              │
+ grants? path?  broadcast / salt /
+ secret? schema? OPTIMIZE / incremental
+   │              │
+ fix → re-run (safe = idempotent)
+ → verify counts in audit table
+ → write down the root cause</div>
+      <p style="font-size:12px;color:var(--muted);margin-top:10px">Stuck after 2 real attempts? Ask a teammate <b>with</b>: what you tried, the exact error, the run link.</p>
+    </div>
+  </section>
+
+  <!-- ONE LINERS -->
+  <section>
+    <div class="panel">
+      <h2>🧠 Burn these into memory</h2>
+      <div class="oneliners" style="margin-top:14px">
+        <div><span>Spark</span>the processing engine (splits work across workers)</div>
+        <div><span>Delta</span>reliable table format (Parquet + logbook)</div>
+        <div><span>Bronze/Silver/Gold</span>raw · clean · business-ready</div>
+        <div><span>Unity Catalog</span>governance &amp; security</div>
+        <div><span>Workflow</span>orchestration (the assembly line)</div>
+        <div><span>Auto Loader</span>incremental file ingestion</div>
+        <div><span>MERGE</span>upsert (dedupe source first!)</div>
+        <div><span>SCD2</span>historical tracking</div>
+        <div><span>Checkpoint</span>the bookmark that means "done up to here"</div>
+        <div><span>Production code</span>parameterized + idempotent + DQ + logged + secured + monitored</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Databricks Field Map · companion to the 6-hour project-ready guide · built on managed tables + Volumes (Free-Edition friendly); External Locations &amp; classic-cluster tuning are design-only.</footer>
+</div>
+
+</body>
+</html>
