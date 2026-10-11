@@ -2,7 +2,7 @@
 
 **Learn Databricks as a *map*, not a feature list.** One retail project runs through everything. Every concept uses the same 10-beat rhythm: **What → Why → Picture → Analogy → Project → Code → Common mistake → Troubleshoot → Memory hook → Recall.**
 
-> Companion to your other Study-project doc (the ShopHub e-commerce guide). That one is code-and-interview-dense; *this* one is visual, analogy-first, and organized as mind maps you can redraw from memory. Use them together.
+> Companion to the project-ready course (`02-project-ready-course.md`) — the ShopHub e-commerce build, which is code-and-interview-dense; *this* one is visual, analogy-first, and organized as mind maps you can redraw from memory. Use them together.
 
 ---
 
@@ -898,4 +898,4 @@ Perf          → Measure first, optimize second
 >
 > You're ready not when you can define Delta Lake, but when you can take a **business requirement → architecture → ingest → bronze → silver → gold → PySpark/SQL → quality → workflow → governance → monitoring → deployment → Power BI** and actually build it.
 
-*Pair this with the visual "Databricks Field Map" artifact and the ShopHub code/interview guide, both in your Study project.*
+*Pair this with the project-ready course (`02-project-ready-course.md`) — the code-and-interview-dense ShopHub build.*
