@@ -150,3 +150,19 @@ databricks-mastery/
 **If this helped you get project-ready, leave a ⭐.**
 
 </div>
+
+## More in this series
+
+- [Power BI Mastery](https://github.com/AmanDBohra/powerbi-mastery)
+- [Python for Data Engineering](https://github.com/AmanDBohra/python-for-data-engineering)
+- [Data Storytelling & KPI Design](https://github.com/AmanDBohra/data-storytelling-kpi)
+- [Project Leadership](https://github.com/AmanDBohra/project-leadership)
+- [Free certification study guides](https://amandbohra.github.io/portfolio/guides/index.html)
+
+If this helped you, a ⭐ makes it easier for other learners to find.
+
+## About the author
+
+**Aman Bohra** is a senior analytics and BI professional with 9+ years across Qlik, Power BI, Databricks and SQL.
+
+[Portfolio](https://amandbohra.github.io/portfolio/) · [LinkedIn](https://www.linkedin.com/in/aman-bohra) · [More repositories](https://github.com/AmanDBohra?tab=repositories)
